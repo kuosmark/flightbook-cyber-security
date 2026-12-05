@@ -1,5 +1,7 @@
 # Flightbook
 
+**This repository adapts [Flightbook](https://github.com/kuosmark/flightbook) for the University of Helsinki’s *Cyber Security Base: Course Project I*. I originally built the app for *Tietokannat ja web-ohjelmointi*.**
+
 Flightbook is a social flight diary built with Python, Flask, and SQLite for the University of Helsinki’s *Tietokannat ja web-ohjelmointi* course. Browse public flights and traveller profiles, or create an account to log, rate, and discuss flights.
 
 ![Traveller profile showing flight statistics, most-used airports, and flight history](https://github.com/user-attachments/assets/a11e9285-63dc-4dbc-b6be-2f823abc2353)
@@ -9,8 +11,8 @@ Flightbook is a social flight diary built with Python, Flask, and SQLite for the
 You’ll need Git and Python 3.12. Clone the repository and enter the project directory.
 
 ```sh
-git clone https://github.com/kuosmark/flightbook.git
-cd flightbook
+git clone https://github.com/kuosmark/flightbook-cyber-security.git
+cd flightbook-cyber-security
 ```
 
 Create and activate a virtual environment. On macOS or Linux, run:
