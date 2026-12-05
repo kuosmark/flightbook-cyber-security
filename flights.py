@@ -212,9 +212,15 @@ def list_flights(page, filters, user_id=None):
     return rows[:PAGE_SIZE], total
 
 
-def delete(flight_id, user_id):
-    """Delete only the owner's entry."""
-    db.execute("DELETE FROM flights WHERE id = ? AND user_id = ?", [flight_id, user_id])
+def delete(flight_id):
+    """Delete the entry."""
+    db.execute("DELETE FROM flights WHERE id = ?", [flight_id])
+
+# FIX for A01:2021 – Broken Access Control (part 3 of 3)
+# Replace the delete method with this:
+# def delete(flight_id, user_id):
+#     """Delete only the owner's entry."""
+#     db.execute("DELETE FROM flights WHERE id = ? AND user_id = ?", [flight_id, user_id])
 
 
 def profile_statistics(user_id, year):

@@ -340,17 +340,13 @@ def require_login():
         abort(401, description="Log in to continue.")
 
 
-def find_flight(flight_id, owner=False):
+def find_flight(flight_id):
     """Look up a flight and optionally require its owner."""
-    if owner:
-        require_login()
     if not 1 <= flight_id <= SQLITE_MAX_INTEGER:
         abort(404)
     entry = flights.get_flight(flight_id)
     if entry is None:
         abort(404)
-    if owner and entry["user_id"] != g.user["id"]:
-        abort(403)
     return entry
 
 
@@ -593,16 +589,28 @@ def new_flight():
 @app.route("/flights/<int:flight_id>/edit", methods=["GET", "POST"])
 def edit_flight(flight_id):
     """Edit an owned flight."""
-    return flight_form(find_flight(flight_id, owner=True))
+    require_login()
+    entry = find_flight(flight_id)
+    if entry["user_id"] != g.user["id"]:
+        abort(403)
+    return flight_form(entry)
 
 
 @app.route("/flights/<int:flight_id>/delete", methods=["GET", "POST"])
 def delete_flight(flight_id):
     """Confirm deletion before accepting the protected POST."""
-    entry = find_flight(flight_id, owner=True)
+    require_login()
+    entry = find_flight(flight_id)
     params = flight_return_params(entry["username"])
+    # FIX for A01:2021 – Broken Access Control (part 1 of 3)
+    # Add these lines:
+    # if entry["user_id"] != g.user["id"]:
+    #     abort(403)
     if request.method == "POST":
-        flights.delete(flight_id, g.user["id"])
+        flights.delete(flight_id)
+        # FIX for A01:2021 – Broken Access Control (part 2 of 3)
+        # Replace line 610 with this:
+        # flights.delete(flight_id, g.user["id"])
         flash("Flight deleted.")
         if not params:
             params["traveller"] = entry["username"]
