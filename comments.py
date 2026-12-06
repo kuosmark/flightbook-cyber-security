@@ -46,9 +46,18 @@ def create(flight_id, user_id, body):
 
 
 def update(comment_id, user_id, body):
-    """Change only the comment author's text, retaining its creation time."""
-    db.execute("UPDATE comments SET body = ? WHERE id = ? AND user_id = ?",
-               [body, comment_id, user_id])
+    """Change the comment's text, retaining its creation time."""
+    db.execute("UPDATE comments SET body = '" + body +
+               "' WHERE id = " + str(comment_id) + " AND user_id = " + str(user_id))
+
+
+# FIX for A03:2021 – Injection
+# Replace the update method with this:
+
+# def update(comment_id, user_id, body):
+#     """Change only the comment author's text, retaining its creation time."""
+#     db.execute("UPDATE comments SET body = ? WHERE id = ? AND user_id = ?",
+#                [body, comment_id, user_id])
 
 
 def delete(comment_id, user_id):
