@@ -21,6 +21,7 @@ SQLITE_MAX_INTEGER = 2**63 - 1
 MAX_LIST_PAGE = 1_000_000
 
 app = Flask(__name__)
+app.logger.setLevel("INFO")
 app.config.update(
     SECRET_KEY=load_key(app.instance_path),
     DATABASE=os.path.join(app.root_path, "flightbook.db"),
@@ -165,12 +166,20 @@ def login():
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
         user_id = None
-        if re.fullmatch(r"[A-Za-z0-9_]{3,30}", username) and 15 <= len(password) <= 128:
+        username_format_match = re.fullmatch(r"[A-Za-z0-9_]{3,30}", username)
+        if username_format_match and 15 <= len(password) <= 128:
             user_id = users.authenticate(username, password)
         if user_id is not None:
             start_session(user_id)
+            app.logger.info('%s logged in successfully', username)
             return redirect(next_url or url_for("index"))
         error = "Incorrect username or password."
+        # FIX for A09:2021 – Security Logging and Monitoring Failures
+        # Add these lines:
+        # if not username_format_match:
+        #     app.logger.warning('Login failed: invalid username format')
+        # else:
+        #     app.logger.warning('Login failed for attempted username %s', username)
     return render_template("login.html", username=username, error=error, next_url=next_url), (
         400 if error else 200)
 
@@ -609,7 +618,7 @@ def delete_flight(flight_id):
     if request.method == "POST":
         flights.delete(flight_id)
         # FIX for A01:2021 – Broken Access Control (part 2 of 3)
-        # Replace line 610 with this:
+        # Replace line 619 with this:
         # flights.delete(flight_id, g.user["id"])
         flash("Flight deleted.")
         if not params:
