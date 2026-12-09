@@ -115,8 +115,10 @@ def registration_errors(username, password, confirmation):
     errors = {}
     if not re.fullmatch(r"[A-Za-z0-9_]{3,30}", username):
         errors["username"] = "Use 3–30 letters (A–Z), numbers, or underscores for your username."
-    if not 15 <= len(password) <= 128:
-        errors["password"] = "Use 15–128 characters for your password."
+    # FIX for A07:2021 – Identification and Authentication Failures
+    # Add these lines:
+    # if not 15 <= len(password) <= 128:
+    #     errors["password"] = "Use 15–128 characters for your password."
     if password != confirmation:
         errors["confirmation"] = "The passwords do not match."
     return errors
@@ -167,7 +169,7 @@ def login():
         password = request.form.get("password", "")
         user_id = None
         username_format_match = re.fullmatch(r"[A-Za-z0-9_]{3,30}", username)
-        if username_format_match and 15 <= len(password) <= 128:
+        if username_format_match:
             user_id = users.authenticate(username, password)
         if user_id is not None:
             start_session(user_id)
@@ -618,7 +620,7 @@ def delete_flight(flight_id):
     if request.method == "POST":
         flights.delete(flight_id)
         # FIX for A01:2021 – Broken Access Control (part 2 of 3)
-        # Replace line 619 with this:
+        # Replace line 621 with this:
         # flights.delete(flight_id, g.user["id"])
         flash("Flight deleted.")
         if not params:
